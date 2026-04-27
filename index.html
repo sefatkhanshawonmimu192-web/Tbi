@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Bangladesh Parliamentary Constituencies & Polling Centers | Interactive Map</title>
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+        }
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .header {
+            background: #006a4e;
+            color: white;
+            padding: 12px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        .header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+        .info-panel {
+            padding: 18px 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .info-panel h3 {
+            font-size: 1.2rem;
+            color: #006a4e;
+            margin-bottom: 12px;
+            border-left: 4px solid #e31e24;
+            padding-left: 10px;
+        }
+        .seat-summary {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        .div-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .div-table th, .div-table td {
+            padding: 8px 6px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .div-table th {
+            background: #e9ecef;
+            font-weight: 600;
+        }
+        .legend {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .legend-color.boundary {
+            background: #1f5e8c;
+            height: 3px;
+            width: 30px;
+            border-top: 3px solid #1f5e8c;
+        }
+        .marker-icon {
+            width: 12px;
+            height: 12px;
+            background: #e31e24;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .note {
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+        }
+        .map-container {
+            flex: 1;
+            position: relative;
+            background: #d9e0e7;
+        }
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+        .footer {
+            background: #fff;
+            font-size: 0.7rem;
+            padding: 5px 15px;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            color: #555;
+        }
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 260px;
+            }
+            .header h1 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1><i class="fas fa-map-marked-alt"></i> Jatiya Sangsad | 300 Constituencies & Polling Centers</h1>
+        <p>Directly elected seats: 300 | Reserved for women: 50 | Total parliamentary seats: 350</p>
+    </div>
+    <div class="main-content">
+        <div class="sidebar">
+            <div class="info-panel">
+                <h3><i class="fas fa-chart-pie"></i> Division-wise seats</h3>
+                <div class="seat-summary">
+                    <table class="div-table">
+                        <thead><tr><th>Division</th><th>Constituencies</th></tr></thead>
+                        <tbody>
+                            <tr><td>Rangpur</td><td><strong>33</strong></td></tr>
+                            <tr><td>Rajshahi</td><td><strong>46</strong></td></tr>
+                            <tr><td>Mymensingh</td><td><strong>36</strong></td></tr>
+                            <tr><td>Sylhet</td><td><strong>19</strong></td></tr>
+                            <tr><td>Dhaka</td><td><strong>70</strong></td></tr>
+                            <tr><td>Khulna</td><td><strong>42</strong></td></tr>
+                            <tr><td>Barishal</td><td><strong>30</strong></td></tr>
+                            <tr><td>Chattogram</td><td><strong>24</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 12px; font-weight: 500; text-align: right;">TOTAL: <span style="color:#006a4e;">300</span></div>
+                </div>
+                <div class="legend">
+                    <h4>Legend</h4>
+                    <div class="legend-item"><div class="legend-color boundary"></div><span>Constituency Boundary (Division-level)</span></div>
+                    <div class="legend-item"><div class="marker-icon"></div><span>Polling Center</span></div>
+                    <div class="legend-item"><i class="fas fa-info-circle"></i><span>Click boundary / marker for details</span></div>
+                    <div class="note">* Boundaries shown as divisions; each contains multiple constituencies. Polling centers are representative.</div>
+                </div>
+            </div>
+        </div>
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+    </div>
+    <div class="footer">
+        © Election Commission of Bangladesh (Illustrative Map) | Data based on official constituency distribution
+    </div>
+</div>
+
+<script>
+    const map = L.map('map').setView([23.8, 90.4], 7.2);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CartoDB',
+        subdomains: 'abcd',
+        maxZoom: 10
+    }).addTo(map);
+
+    // Division polygons (representing constituency clusters)
+    const divisionsGeoJson = {
+        "type": "FeatureCollection",
+        "features": [
+            { "type": "Feature", "properties": { "name": "Rangpur", "seats": 33 }, "geometry": { "type": "Polygon", "coordinates": [[[88.2,26.2],[89.5,26.2],[89.5,25.3],[88.8,25.1],[88.2,25.4],[88.2,26.2]]] } },
+            { "type": "Feature", "properties": { "name": "Rajshahi", "seats": 46 }, "geometry": { "type": "Polygon", "coordinates": [[[88.0,25.2],[89.2,25.2],[89.0,24.2],[88.1,24.3],[87.9,24.8],[88.0,25.2]]] } },
+            { "type": "Feature", "properties": { "name": "Mymensingh", "seats": 36 }, "geometry": { "type": "Polygon", "coordinates": [[[89.5,25.4],[91.0,25.4],[90.9,24.5],[89.7,24.4],[89.5,24.9],[89.5,25.4]]] } },
+            { "type": "Feature", "properties": { "name": "Sylhet", "seats": 19 }, "geometry": { "type": "Polygon", "coordinates": [[[90.8,25.3],[92.5,25.3],[92.4,24.3],[91.0,24.1],[90.7,24.8],[90.8,25.3]]] } },
+            { "type": "Feature", "properties": { "name": "Dhaka", "seats": 70 }, "geometry": { "type": "Polygon", "coordinates": [[[89.5,24.9],[91.0,24.8],[91.0,23.6],[89.6,23.5],[89.4,24.2],[89.5,24.9]]] } },
+            { "type": "Feature", "properties": { "name": "Khulna", "seats": 42 }, "geometry": { "type": "Polygon", "coordinates": [[[88.5,23.6],[89.9,23.6],[89.8,22.0],[88.5,22.0],[88.3,22.7],[88.5,23.6]]] } },
+            { "type": "Feature", "properties": { "name": "Barishal", "seats": 30 }, "geometry": { "type": "Polygon", "coordinates": [[[89.8,23.1],[90.9,23.1],[90.9,22.0],[89.7,22.0],[89.6,22.6],[89.8,23.1]]] } },
+            { "type": "Feature", "properties": { "name": "Chattogram", "seats": 24 }, "geometry": { "type": "Polygon", "coordinates": [[[91.0,23.4],[92.5,23.4],[92.5,21.8],[91.1,21.7],[90.9,22.6],[91.0,23.4]]] } }
+        ]
+    };
+
+    const divisionLayer = L.geoJSON(divisionsGeoJson, {
+        style: { color: "#1f5e8c", weight: 2.5, fillColor: "#e3f0fa", fillOpacity: 0.25 },
+        onEachFeature: (f, layer) => {
+            const name = f.properties.name;
+            const seats = f.properties.seats;
+            layer.bindPopup(`<b>${name} Division</b><br>Parliamentary Constituencies: <b>${seats}</b><br>Each constituency elects one MP.`);
+            layer.on('mouseover', () => layer.setStyle({ weight: 3.5, fillOpacity: 0.45, color: '#e31e24' }));
+            layer.on('mouseout', () => divisionLayer.resetStyle(layer));
+        }
+    }).addTo(map);
+
+    // Polling centers (representative)
+    const centers = [
+        { name: "Rangpur City Polling Center", lat: 25.749, lng: 89.250, division: "Rangpur", const: "8" },
+        { name: "Dinajpur Zilla School", lat: 25.627, lng: 88.634, division: "Rangpur", const: "3" },
+        { name: "Rajshahi Collegiate School", lat: 24.374, lng: 88.604, division: "Rajshahi", const: "45" },
+        { name: "Bogra Center for Women", lat: 24.847, lng: 89.377, division: "Rajshahi", const: "57" },
+        { name: "Mymensingh Town Hall", lat: 24.747, lng: 90.408, division: "Mymensingh", const: "86" },
+        { name: "Jamalpur Polytechnic", lat: 24.917, lng: 89.947, division: "Mymensingh", const: "93" },
+        { name: "Sylhet Govt Alia Madrasa", lat: 24.894, lng: 91.868, division: "Sylhet", const: "121" },
+        { name: "Dhaka Central (Gulshan)", lat: 23.793, lng: 90.410, division: "Dhaka", const: "150" },
+        { name: "Tangail Pouro Polling", lat: 24.253, lng: 89.917, division: "Dhaka", const: "145" },
+        { name: "Khulna Circuit House", lat: 22.831, lng: 89.536, division: "Khulna", const: "212" },
+        { name: "Jessore Collector School", lat: 23.170, lng: 89.214, division: "Khulna", const: "220" },
+        { name: "Barishal Zila School", lat: 22.701, lng: 90.353, division: "Barishal", const: "252" },
+        { name: "Patuakhali Science College", lat: 22.356, lng: 90.330, division: "Barishal", const: "260" },
+        { name: "Chattogram Shahid Minar", lat: 22.340, lng: 91.835, division: "Chattogram", const: "284" },
+        { name: "Cox's Bazar Pilot High", lat: 21.432, lng: 91.981, division: "Chattogram", const: "295" },
+        { name: "Faridpur District Polling Hub", lat: 23.607, lng: 89.833, division: "Dhaka", const: "196" },
+        { name: "Sherpur (Mymensingh) Center", lat: 25.019, lng: 90.020, division: "Mymensingh", const: "110" }
+    ];
+
+    const pollingIcon = L.divIcon({ html: '<div style="background:#e31e24; width:12px; height:12px; border-radius:50%; border:2px solid white;"></div>', iconSize: [12,12], popupAnchor: [0,-6] });
+    const pollingMarkers = centers.map(c => L.marker([c.lat, c.lng], { icon: pollingIcon }).bindPopup(`<b>🏛️ ${c.name}</b><br>🗳️ Constituency No: ${c.const}<br>Division: ${c.division}`));
+    const pollingLayer = L.layerGroup(pollingMarkers).addTo(map);
+
+    L.control.layers(null, { "🗺️ Constituency Boundaries": divisionLayer, "📍 Polling Centers": pollingLayer }, { collapsed: false, position: 'topright' }).addTo(map);
+    L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
+    L.control.attribution({ position: 'bottomright' }).addAttribution('Election Commission of Bangladesh | Illustrative').addTo(map);
+    map.fitBounds([[20.5,87.5],[26.8,92.8]]);
+</script>
+</body>
+</html>
